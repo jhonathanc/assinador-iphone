@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:services="clr-namespace:Assinador.iOS.Services"
+             xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
+             ios:Page.ModalPresentationStyle="FullScreen"
+             x:Class="Assinador.iOS.Views.CertificatesPage" SafeAreaEdges="All" BackgroundColor="#F8FAFC">
+    <Grid Padding="16" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10">
+        <Grid ColumnDefinitions="*,Auto">
+            <Label Text="Certificados Digitais" FontAttributes="Bold" FontSize="22" TextColor="#123250"
+                   VerticalTextAlignment="Center" />
+            <Button x:Name="CloseButton" Grid.Column="1" Text="Fechar" Clicked="Close" BackgroundColor="#E8F0FA" TextColor="#064A91" />
+        </Grid>
+        <Label Grid.Row="1" x:Name="Instructions" FontSize="13" TextColor="#123250" />
+        <Button Grid.Row="2" x:Name="ImportButton" Text="Importar certificado A1" Clicked="Import"
+                BackgroundColor="#064A91" TextColor="White" />
+        <CollectionView Grid.Row="3" x:Name="List" SelectionMode="Single" SelectionChanged="Selected">
+            <CollectionView.EmptyView>
+                <Label Text="Nenhum certificado importado." Margin="0,12" FontSize="14" TextColor="#123250" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="services:StoredIdentity">
+                    <Grid RowDefinitions="Auto,Auto" Padding="0,10" RowSpacing="4">
+                        <Label Text="{Binding Label}" TextColor="#123250" FontAttributes="Bold" FontSize="15" />
+                        <Label Grid.Row="1" Text="{Binding Validity}" TextColor="#064A91" FontSize="13" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <Label Grid.Row="4" x:Name="StatusLabel" TextColor="#123250" FontSize="13" />
+    </Grid>
+</ContentPage>

@@ -1,0 +1,9 @@
+bin/
+obj/
+TestResults/
+artifacts/
+*.user
+*.p12
+*.pfx
+*.mobileprovision
+*.ipa

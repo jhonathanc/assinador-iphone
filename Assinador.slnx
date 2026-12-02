@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Assinador.Core/Assinador.Core.csproj" />
+  <Project Path="Assinador.iOS/Assinador.iOS.csproj" />
+  <Project Path="Assinador.Tests/Assinador.Tests.csproj" />
+</Solution>

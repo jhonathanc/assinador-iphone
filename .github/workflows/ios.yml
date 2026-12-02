@@ -1,0 +1,96 @@
+name: iOS CI
+
+on:
+  push:
+    paths:
+      - 'Assinador.iOS/**'
+      - 'Assinador.Core/**'
+      - 'global.json'
+      - 'NOTICE'
+      - 'scripts/sign-ipa.sh'
+      - 'resources/trust/**'
+      - 'LICENSE'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+    inputs:
+      signed_ipa:
+        description: Gerar IPA assinado com credenciais do ambiente ios-signing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: 'true'
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ipa:
+    name: Gerar IPA ARM64 para Sideloadly
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.signed_ipa }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@9a946fdbd5fb07b82b2f5a4466058b876ab72bb2 # v5.3.0
+        with:
+          dotnet-version: '10.0.401'
+      - name: Preparar workloads
+        run: dotnet workload install ios maui-ios --version 10.0.401
+      - name: Compilar e empacotar o IPA
+        run: |
+          dotnet build Assinador.iOS/Assinador.iOS.csproj -c Release -r ios-arm64 \
+            -p:EnableCodeSigning=false -p:CodesignRequireProvisioningProfile=false
+          app="Assinador.iOS/bin/Release/net10.0-ios/ios-arm64/Assinador.app"
+          payload="$RUNNER_TEMP/assinador-ipa/Payload"
+          mkdir -p "$payload" artifacts/ipa
+          ditto "$app" "$payload/Assinador.app"
+          ditto -c -k --keepParent "$payload" artifacts/ipa/assinador-iphone-arm64.ipa
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assinador-iphone-ipa
+          path: artifacts/ipa/assinador-iphone-arm64.ipa
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  signed:
+    name: Gerar IPA assinado
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.signed_ipa }}
+    runs-on: macos-26
+    environment: ios-signing
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@9a946fdbd5fb07b82b2f5a4466058b876ab72bb2 # v5.3.0
+        with:
+          dotnet-version: '10.0.401'
+      - name: Preparar workloads
+        run: dotnet workload install ios maui-ios --version 10.0.401
+      - name: Assinar código e empacotar
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+        run: bash scripts/sign-ipa.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: assinador-iphone-ipa-assinado
+          path: artifacts/ipa/*.ipa
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

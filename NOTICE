@@ -1,0 +1,20 @@
+Assinador PDF para iOS
+Licença do projeto: GNU Affero General Public License, versão 3 (AGPL-3.0-only).
+O arquivo LICENSE da raiz acompanha o pacote e contém o texto integral.
+
+iText Community e adaptador Bouncy Castle, 9.6.0.
+Copyright (c) 1998–2026 Apryse Group NV. Licença AGPL.
+https://itextpdf.com/how-buy/AGPLv3-license
+
+BouncyCastle.Cryptography 2.6.2. Licença do projeto Bouncy Castle.
+https://www.bouncycastle.org/licence.html
+
+.NET e .NET MAUI 10. Direitos autorais de Microsoft e colaboradores. Licença MIT.
+https://github.com/dotnet/maui/blob/main/LICENSE.TXT
+
+xUnit.net v3, usado nos testes. Licença Apache 2.0.
+https://github.com/xunit/xunit/blob/main/LICENSE
+
+Âncoras e autoridades públicas do ITI: ver icp-brasil-roots.md e gov-br-root.md na raiz.
+
+O selo é desenhado com dados dinâmicos.
